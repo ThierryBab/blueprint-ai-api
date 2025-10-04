@@ -28,14 +28,15 @@ def generate_dca(request: DCARequest):
     accounts_str = ", ".join(request.accounts)
 
     prompt = (
-        f"Generate a single-month DCA investment plan for an investor who is {request.age} years old, "
-        f"with {request.risk} risk tolerance and a {request.horizon} investment horizon. "
-        f"The total monthly amount to invest is ${monthly_amount}. "
-        f"Include allocations only for these accounts: {accounts_str}. "
-        "For each account, suggest 1 to 3 symbols (CAD ETFs or US stocks) with the dollar amount to invest in each. "
-        "Return ONLY a JSON array in this format: "
-        "[{\"account\": \"Non-Reg USD\", \"symbols\": [{\"symbol\": \"GOOGL\", \"amount\": 285}, {\"symbol\": \"META\", \"amount\": 740}]}]. "
-        "Do not include any text outside the JSON array. Use only numbers for amounts."
+            f"DCA plan: investor age {request.age}, risk {request.risk}, horizon {request.horizon}, "
+            f"monthly amount: ${monthly_amount}. Accounts: {accounts_str}. "
+            "For each account, suggest 1-2 symbols (CAD ETFs or US stocks) and the amount to invest. "
+            + (
+                "If risk is high and age is under 30, prioritize riskier growth stocks and ETFs. "
+                if request.risk.lower() == "high" and request.age < 30 else ""
+            )
+            + "Respond ONLY with a JSON array like: "
+            + '[{"account": "Non-Reg USD", "symbols": [{"symbol": "GOOGL", "amount": 285}]}]'
     )
 
     response = client.responses.create(
